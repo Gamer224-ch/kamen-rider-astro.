@@ -1,4 +1,10 @@
 ---
+function sitePath(value: string) {
+  if (!value.startsWith('/') || value.startsWith('//')) return value;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  if (base && (value === base || value.startsWith(base + '/'))) return value;
+  return base + value;
+}
 import Layout from '../layouts/Layout.astro';
 import { RIDERS_DATABASE, type RiderCharacter } from '../data/riders';
 
@@ -52,7 +58,7 @@ const erasSections = [
       <div class="api-info-bar">
         <span class="api-tag">JSON API DISPONIBLE</span>
         <code class="api-endpoint">GET /api/riders.json?era=showa</code>
-        <a href="/api/riders.json" target="_blank" class="api-link">Ver Endpoint API →</a>
+        <a href={sitePath("/api/riders.json")} target="_blank" class="api-link">Ver Endpoint API →</a>
       </div>
 
       <!-- Filtro Rápido de Eras -->
@@ -92,11 +98,11 @@ const erasSections = [
                   <!-- Retrato del Protagonista Civil -->
                   <div class="portrait-container">
                     <img 
-                      src={rider.characterImage} 
+                      src={sitePath(rider.characterImage)} 
                       alt={`Foto de ${rider.protagonistName}`}
                       class="protagonist-photo"
                       loading="lazy"
-                      onerror="this.src='/kamen-rider-ichigo.png';"
+                      onerror="this.src={sitePath("/kamen-rider-ichigo.png")};"
                     />
                     <span class="identity-tag">CIVIL</span>
                   </div>
@@ -104,12 +110,12 @@ const erasSections = [
                   <!-- Traje de Combate / Rider -->
                   <div class="suit-container">
                     <img 
-                      src={rider.suitImage} 
+                      src={sitePath(rider.suitImage)} 
                       alt={`Traje de ${rider.riderName}`}
                       class="suit-photo"
                       id={`suit-img-${rider.id}`}
                       loading="lazy"
-                      onerror="this.src='/kamen-rider-ichigo.png';"
+                      onerror="this.src={sitePath("/kamen-rider-ichigo.png")};"
                     />
                     <span class="suit-tag" id={`suit-tag-${rider.id}`}>
                       {rider.forms ? rider.forms[0].name.toUpperCase() : "HENSHIN FORM"}
@@ -125,7 +131,7 @@ const erasSections = [
                   </div>
 
                   <h3 class="rider-alias">
-                    <a href={`/riders/${rider.id}`} class="hover:underline">{rider.riderName}</a>
+                    <a href={sitePath(`/riders/${rider.id}`)} class="hover:underline">{rider.riderName}</a>
                   </h3>
                   <div class="civil-name">
                     <span class="label">Protagonista:</span>
@@ -151,7 +157,7 @@ const erasSections = [
                             type="button" 
                             class={`form-tab-btn ${idx === 0 ? 'active' : ''}`}
                             data-form-idx={idx}
-                            data-image={form.image}
+                            data-image={sitePath(form.image)}
                             data-tag={form.name.toUpperCase()}
                             data-badge={form.badge}
                             data-desc={form.description}
@@ -205,8 +211,8 @@ const erasSections = [
 
     <!-- Navegación de pie de página -->
     <div class="bottom-actions">
-      <a href="/eras" class="action-btn secondary">← Ver Cronología de Eras</a>
-      <a href="/" class="action-btn primary">Volver al Inicio</a>
+      <a href={sitePath("/eras")} class="action-btn secondary">← Ver Cronología de Eras</a>
+      <a href={sitePath("/")} class="action-btn primary">Volver al Inicio</a>
     </div>
 
   </div>

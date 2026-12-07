@@ -1,4 +1,10 @@
 ---
+function sitePath(value: string) {
+  if (!value.startsWith('/') || value.startsWith('//')) return value;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  if (base && (value === base || value.startsWith(base + '/'))) return value;
+  return base + value;
+}
 const currentYear = new Date().getFullYear();
 ---
 <footer class="driver-footer">
@@ -12,7 +18,7 @@ const currentYear = new Date().getFullYear();
     <div class="footer-core-display">
       <div class="logo-holster">
         <div class="pulse-ring"></div>
-        <img src="/logo.png" alt="Kamen Rider Logo" class="footer-logo" />
+        <img src={sitePath("/logo.png")} alt="Kamen Rider Logo" class="footer-logo" />
       </div>
       <div class="footer-motto">
         <span class="rider-kick-text">RIDER KICK // MAXIMUM DRIVE</span>
@@ -22,23 +28,23 @@ const currentYear = new Date().getFullYear();
 
     <!-- Navegación complementaria en footer -->
     <div class="footer-sections-links">
-      <a href="/">INICIO</a>
+      <a href={sitePath("/")}>INICIO</a>
       <span class="separator">/</span>
-      <a href="/eras">ERAS</a>
+      <a href={sitePath("/eras")}>ERAS</a>
       <span class="separator">/</span>
-      <a href="/riders">RIDERS</a>
+      <a href={sitePath("/riders")}>RIDERS</a>
       <span class="separator">/</span>
-      <a href="/api/series.json" target="_blank" style="color: #38bdf8;">API SERIES</a>
+      <a href={sitePath("/api/series.json")} target="_blank" style="color: #38bdf8;">API SERIES</a>
       <span class="separator">/</span>
-      <a href="/api/riders.json" target="_blank" style="color: #00e676;">API RIDERS</a>
+      <a href={sitePath("/api/riders.json")} target="_blank" style="color: #00e676;">API RIDERS</a>
       <span class="separator">/</span>
-      <a href="/api/mangas.json" target="_blank" style="color: #f43f5e;">API MANGAS</a>
+      <a href={sitePath("/api/mangas.json")} target="_blank" style="color: #f43f5e;">API MANGAS</a>
       <span class="separator">/</span>
-      <a href="/api/movies.json" target="_blank" style="color: #fbbf24;">API PELÍCULAS</a>
+      <a href={sitePath("/api/movies.json")} target="_blank" style="color: #fbbf24;">API PELÍCULAS</a>
       <span class="separator">/</span>
-      <a href="/mangas">MANGAS / CÓMICS</a>
+      <a href={sitePath("/mangas")}>MANGAS / CÓMICS</a>
       <span class="separator">/</span>
-      <a href="/peliculas">PELÍCULAS & ESPECIALES</a>
+      <a href={sitePath("/peliculas")}>PELÍCULAS & ESPECIALES</a>
     </div>
 
     <div class="specs-grid">

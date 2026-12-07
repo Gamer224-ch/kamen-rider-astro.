@@ -1,4 +1,10 @@
 ---
+function sitePath(value: string) {
+  if (!value.startsWith('/') || value.startsWith('//')) return value;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  if (base && (value === base || value.startsWith(base + '/'))) return value;
+  return base + value;
+}
 import Layout from '../layouts/Layout.astro';
 import { mangasComicsData } from '../data/mangas';
 ---
@@ -19,7 +25,7 @@ import { mangasComicsData } from '../data/mangas';
       <!-- Botón de API -->
       <div class="api-banner">
         <span>Endpoints disponibles para desarrolladores:</span>
-        <a href="/api/mangas.json" target="_blank" class="api-btn">
+        <a href={sitePath("/api/mangas.json")} target="_blank" class="api-btn">
           ⚡ Ver API JSON (/api/mangas.json)
         </a>
       </div>
@@ -46,7 +52,7 @@ import { mangasComicsData } from '../data/mangas';
 
           {item.coverImage && (
             <div class="mb-4 rounded-xl overflow-hidden bg-slate-950/80 border border-slate-800 flex justify-center p-2">
-              <img src={item.coverImage} alt={`Portada de ${item.title}`} class="h-64 w-auto object-contain rounded-lg" loading="lazy" />
+              <img src={sitePath(item.coverImage)} alt={`Portada de ${item.title}`} class="h-64 w-auto object-contain rounded-lg" loading="lazy" />
             </div>
           )}
 

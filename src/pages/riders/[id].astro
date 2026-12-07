@@ -1,4 +1,10 @@
 ---
+function sitePath(value: string) {
+  if (!value.startsWith('/') || value.startsWith('//')) return value;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  if (base && (value === base || value.startsWith(base + '/'))) return value;
+  return base + value;
+}
 import Layout from '../../layouts/Layout.astro';
 import { RIDERS_DATABASE as ridersData, type RiderCharacter } from '../../data/riders';
 import { ERAS_DATA as erasData } from '../../data/eras';
@@ -42,7 +48,7 @@ const nextRider = currentIndex < ridersData.length - 1 ? ridersData[currentIndex
     <!-- Breadcrumb / Volver -->
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
       <a
-        href="/riders"
+        href={sitePath("/riders")}
         class="inline-flex items-center gap-2 text-sm font-bold text-slate-300 hover:text-white bg-slate-900/80 border border-slate-700 hover:border-rose-500 px-4 py-2 rounded-lg transition"
       >
         ← Volver al Catálogo de Riders
@@ -67,7 +73,7 @@ const nextRider = currentIndex < ridersData.length - 1 ? ridersData[currentIndex
             <div class="flex flex-col items-center">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Forma Civil</span>
               <img
-                src={rider.characterImage}
+                src={sitePath(rider.characterImage)}
                 alt={rider.protagonistName}
                 class="w-full h-56 object-contain rounded-lg bg-slate-900/60 p-1"
               />
@@ -76,7 +82,7 @@ const nextRider = currentIndex < ridersData.length - 1 ? ridersData[currentIndex
             <div class="flex flex-col items-center">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Forma Rider</span>
               <img
-                src={rider.suitImage}
+                src={sitePath(rider.suitImage)}
                 alt={rider.riderName}
                 class="w-full h-56 object-contain rounded-lg bg-slate-900/60 p-1"
               />
@@ -151,13 +157,13 @@ const nextRider = currentIndex < ridersData.length - 1 ? ridersData[currentIndex
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-sm font-extrabold uppercase tracking-wider text-sky-400">Serie de Origen</h2>
-          <a href="/eras" class="text-xs font-bold text-slate-400 hover:text-white">Ver todas las Eras →</a>
+          <a href={sitePath("/eras")} class="text-xs font-bold text-slate-400 hover:text-white">Ver todas las Eras →</a>
         </div>
         {relatedSeries ? (
           <div class="flex flex-col gap-3">
             <div class="flex items-center gap-4">
               <img
-                src={relatedSeries.logo}
+                src={sitePath(relatedSeries.logo)}
                 alt={relatedSeries.title}
                 class="w-24 h-16 object-contain bg-slate-950 rounded-lg p-1.5 border border-slate-800"
               />
@@ -177,7 +183,7 @@ const nextRider = currentIndex < ridersData.length - 1 ? ridersData[currentIndex
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-sm font-extrabold uppercase tracking-wider text-amber-400">Películas y Especiales</h2>
-          <a href="/peliculas" class="text-xs font-bold text-slate-400 hover:text-white">Ver Filmografía →</a>
+          <a href={sitePath("/peliculas")} class="text-xs font-bold text-slate-400 hover:text-white">Ver Filmografía →</a>
         </div>
         {relatedMovies.length > 0 ? (
           <ul class="flex flex-col gap-3">
@@ -193,7 +199,7 @@ const nextRider = currentIndex < ridersData.length - 1 ? ridersData[currentIndex
           </ul>
         ) : (
           <p class="text-sm text-slate-400">
-            No hay largometrajes individuales registrados para este Rider en el catálogo actual. Explora los crossovers en <a href="/peliculas" class="text-amber-400 underline">Películas & Especiales</a>.
+            No hay largometrajes individuales registrados para este Rider en el catálogo actual. Explora los crossovers en <a href={sitePath("/peliculas")} class="text-amber-400 underline">Películas & Especiales</a>.
           </p>
         )}
       </div>
@@ -203,7 +209,7 @@ const nextRider = currentIndex < ridersData.length - 1 ? ridersData[currentIndex
     <nav class="mt-8 flex items-center justify-between gap-4 border-t border-slate-800 pt-6">
       {prevRider ? (
         <a
-          href={`/riders/${prevRider.id}`}
+          href={sitePath(`/riders/${prevRider.id}`)}
           class="text-sm font-bold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-600 px-4 py-2.5 rounded-xl transition"
         >
           ← {prevRider.riderName}
@@ -213,7 +219,7 @@ const nextRider = currentIndex < ridersData.length - 1 ? ridersData[currentIndex
       )}
       {nextRider && (
         <a
-          href={`/riders/${nextRider.id}`}
+          href={sitePath(`/riders/${nextRider.id}`)}
           class="text-sm font-bold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-600 px-4 py-2.5 rounded-xl transition ml-auto"
         >
           {nextRider.riderName} →

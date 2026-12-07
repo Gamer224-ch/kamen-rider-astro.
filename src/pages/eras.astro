@@ -1,4 +1,10 @@
 ---
+function sitePath(value: string) {
+  if (!value.startsWith('/') || value.startsWith('//')) return value;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  if (base && (value === base || value.startsWith(base + '/'))) return value;
+  return base + value;
+}
 import Layout from '../layouts/Layout.astro';
 import { ERAS_DATA } from '../data/eras';
 ---
@@ -25,7 +31,7 @@ import { ERAS_DATA } from '../data/eras';
             <span>{era.name.toUpperCase()}</span>
           </a>
         ))}
-        <a href="/api/series.json" target="_blank" class="era-chip api-chip" style="--accent: #00e676;">
+        <a href={sitePath("/api/series.json")} target="_blank" class="era-chip api-chip" style="--accent: #00e676;">
           <span class="chip-dot"></span>
           <span>API SERIES & CANON JSON ↗</span>
         </a>
@@ -114,7 +120,7 @@ import { ERAS_DATA } from '../data/eras';
                     <!-- Logo oficial de la temporada con fallback -->
                     <div class="logo-viewport">
                       <img 
-                        src={item.logo} 
+                        src={sitePath(item.logo)} 
                         alt={`Logo oficial de ${item.title}`} 
                         class="season-logo"
                         loading="lazy"
@@ -181,7 +187,7 @@ import { ERAS_DATA } from '../data/eras';
 
     <!-- Retorno a Inicio -->
     <div class="footer-navigation-action">
-      <a href="/" class="back-home-btn">
+      <a href={sitePath("/")} class="back-home-btn">
         <span>← VOLVER AL INICIO</span>
       </a>
     </div>

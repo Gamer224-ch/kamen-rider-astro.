@@ -1,4 +1,10 @@
 ---
+function sitePath(value: string) {
+  if (!value.startsWith('/') || value.startsWith('//')) return value;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  if (base && (value === base || value.startsWith(base + '/'))) return value;
+  return base + value;
+}
 import Layout from '../layouts/Layout.astro';
 ---
 
@@ -25,7 +31,7 @@ import Layout from '../layouts/Layout.astro';
       <article class="history-card">
         <div class="card-visual-wrapper ichigo-wrapper">
           <img 
-            src="/kamen-rider-ichigo.png" 
+            src={sitePath("/kamen-rider-ichigo.png")} 
             alt="Kamen Rider Ichigo (Takeshi Hongo) - El primer Rider de 1971" 
             class="card-img ichigo-img"
             loading="lazy"
@@ -50,7 +56,7 @@ import Layout from '../layouts/Layout.astro';
       <article class="history-card creator-card">
         <div class="card-visual-wrapper ishinomori-wrapper">
           <img 
-            src="/ishinomori.jpg" 
+            src={sitePath("/ishinomori.jpg")} 
             alt="Fotografía de Shotaro Ishinomori - Creador de Kamen Rider" 
             class="card-img ishinomori-img"
             loading="lazy"
@@ -76,7 +82,7 @@ import Layout from '../layouts/Layout.astro';
       <article class="history-card date-card">
         <div class="card-visual-wrapper logo-1971-wrapper">
           <img 
-            src="/kamen-rider-1971-logo.png" 
+            src={sitePath("/kamen-rider-1971-logo.png")} 
             alt="Logo oficial de la serie original Kamen Rider (1971)" 
             class="card-img logo-1971-img"
             loading="lazy"
@@ -108,7 +114,7 @@ import Layout from '../layouts/Layout.astro';
         <p>
           ¿Por qué Kamen Rider está dividido en eras? ¿Qué significa Showa, Heisei y Reiwa? Conoce cada una de las series, sus tramas detalladas y sus logos oficiales a lo largo de más de 5 décadas.
         </p>
-        <a href="/eras" class="henshin-btn">
+        <a href={sitePath("/eras")} class="henshin-btn">
           <span>EXPLORAR LAS ERAS & LOGOS</span>
           <span class="btn-arrow">→</span>
         </a>
@@ -122,25 +128,25 @@ import Layout from '../layouts/Layout.astro';
         <h3>INICIO</h3>
         <p>Información fundacional, orígenes de Shotaro Ishinomori y el legado inicial de 1971.</p>
       </div>
-      <a href="/eras" class="section-preview linkable" id="eras">
+      <a href={sitePath("/eras")} class="section-preview linkable" id="eras">
         <span class="section-num">02</span>
         <h3>ERAS</h3>
         <p>Línea de tiempo profunda con Showa (1971), Heisei (2000) y Reiwa (2019) con todos los logos.</p>
         <span class="click-hint">Ver página completa →</span>
       </a>
-      <a href="/riders" class="section-preview linkable" id="riders">
+      <a href={sitePath("/riders")} class="section-preview linkable" id="riders">
         <span class="section-num">03</span>
         <h3>RIDERS & PROTAGONISTAS</h3>
         <p>Catálogo de personajes por era, trajes de combate, retratos civiles, biografía y API pública.</p>
         <span class="click-hint">Explorar Riders & API →</span>
       </a>
-      <a href="/mangas" class="section-preview linkable" id="mangas-comics">
+      <a href={sitePath("/mangas")} class="section-preview linkable" id="mangas-comics">
         <span class="section-num">04</span>
         <h3>MANGAS & CÓMICS</h3>
         <p>Los mangas originales de Shotaro Ishinomori, secuelas canónicas como Fuuto PI, Kamen Rider SPIRITS y adaptaciones internacionales.</p>
         <span class="click-hint">Explorar Mangas & API →</span>
       </a>
-      <a href="/peliculas" class="section-preview linkable" id="peliculas">
+      <a href={sitePath("/peliculas")} class="section-preview linkable" id="peliculas">
         <span class="section-num">05</span>
         <h3>PELÍCULAS & ESPECIALES</h3>
         <p>Filmografía de largometrajes cinematográficos, especiales de TV, series web exclusivas para adultos (Amazons, Black Sun) y crossovers Taisen.</p>

@@ -1,4 +1,10 @@
 ---
+function sitePath(value: string) {
+  if (!value.startsWith('/') || value.startsWith('//')) return value;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  if (base && (value === base || value.startsWith(base + '/'))) return value;
+  return base + value;
+}
 interface Props {
   title?: string;
 }
@@ -9,10 +15,10 @@ const { title = "KAMEN RIDER" } = Astro.props;
   <div class="energy-stream"></div>
   
   <div class="header-container">
-    <a href="/" class="brand-belt">
+    <a href={sitePath("/")} class="brand-belt">
       <div class="driver-core-wrapper">
         <div class="driver-core-glow"></div>
-        <img src="/logo.png" alt="Kamen Rider Logo" class="driver-logo" />
+        <img src={sitePath("/logo.png")} alt="Kamen Rider Logo" class="driver-logo" />
       </div>
       <div class="brand-info">
         <span class="henshin-status">HENSHIN SYSTEM // ACTIVE</span>
@@ -21,23 +27,23 @@ const { title = "KAMEN RIDER" } = Astro.props;
 
     <!-- Enlaces a las secciones principales -->
     <nav class="rider-nav">
-      <a href="/" class="nav-item">
+      <a href={sitePath("/")} class="nav-item">
         <span class="nav-light"></span>
         <span class="nav-text">INICIO</span>
       </a>
-      <a href="/eras" class="nav-item">
+      <a href={sitePath("/eras")} class="nav-item">
         <span class="nav-light highlight-era"></span>
         <span class="nav-text">ERAS</span>
       </a>
-      <a href="/riders" class="nav-item">
+      <a href={sitePath("/riders")} class="nav-item">
         <span class="nav-light highlight-riders"></span>
         <span class="nav-text">RIDERS</span>
       </a>
-      <a href="/mangas" class="nav-item">
+      <a href={sitePath("/mangas")} class="nav-item">
         <span class="nav-light highlight-mangas"></span>
         <span class="nav-text">MANGAS / CÓMICS</span>
       </a>
-      <a href="/peliculas" class="nav-item">
+      <a href={sitePath("/peliculas")} class="nav-item">
         <span class="nav-light highlight-peliculas"></span>
         <span class="nav-text">PELÍCULAS & ESPECIALES</span>
       </a>
