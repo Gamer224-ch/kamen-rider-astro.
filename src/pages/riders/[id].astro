@@ -1,0 +1,224 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { RIDERS_DATABASE as ridersData, type RiderCharacter } from '../../data/riders';
+import { ERAS_DATA as erasData } from '../../data/eras';
+import { moviesSpecialsData } from '../../data/movies';
+
+export function getStaticPaths() {
+  return ridersData.map((rider) => ({
+    params: { id: rider.id },
+    props: { rider },
+  }));
+}
+
+interface Props {
+  rider: RiderCharacter;
+}
+
+const { rider } = Astro.props;
+
+// Interconexión cruzada con Series (erasData)
+const allSeries = erasData.flatMap((e) => e.series.map((s) => ({ ...s, eraName: e.name, eraId: e.id })));
+const relatedSeries = allSeries.find(
+  (s) => s.title.toLowerCase() === rider.series.toLowerCase() || s.title.toLowerCase().includes(rider.series.toLowerCase())
+);
+
+// Interconexión cruzada con Películas y Especiales (moviesSpecialsData)
+const relatedMovies = moviesSpecialsData.filter((m) =>
+  m.featuredRiders.some((fr) =>
+    fr.toLowerCase().includes(rider.riderName.replace('Kamen Rider ', '').toLowerCase()) ||
+    fr.toLowerCase().includes(rider.protagonistName.toLowerCase())
+  )
+);
+
+// Navegación Anterior / Siguiente
+const currentIndex = ridersData.findIndex((r) => r.id === rider.id);
+const prevRider = currentIndex > 0 ? ridersData[currentIndex - 1] : null;
+const nextRider = currentIndex < ridersData.length - 1 ? ridersData[currentIndex + 1] : null;
+---
+
+<Layout title={`${rider.riderName} (${rider.protagonistName}) | Kamen Rider Database`}>
+  <div class="max-w-6xl mx-auto px-4 py-8 md:py-12">
+    <!-- Breadcrumb / Volver -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <a
+        href="/riders"
+        class="inline-flex items-center gap-2 text-sm font-bold text-slate-300 hover:text-white bg-slate-900/80 border border-slate-700 hover:border-rose-500 px-4 py-2 rounded-lg transition"
+      >
+        ← Volver al Catálogo de Riders
+      </a>
+      <span
+        class="text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full border"
+        style={`color: ${rider.themeColor}; border-color: ${rider.themeColor}55; background: ${rider.themeColor}15;`}
+      >
+        Era {rider.era} · {rider.year}
+      </span>
+    </div>
+
+    <!-- Ficha Principal -->
+    <section
+      class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-2xl relative overflow-hidden"
+      style={`border-top: 4px solid ${rider.themeColor};`}
+    >
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Columna Visual (Civil + Traje) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="grid grid-cols-2 gap-3 bg-slate-950/70 p-4 rounded-xl border border-slate-800">
+            <div class="flex flex-col items-center">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Forma Civil</span>
+              <img
+                src={rider.characterImage}
+                alt={rider.protagonistName}
+                class="w-full h-56 object-contain rounded-lg bg-slate-900/60 p-1"
+              />
+              <span class="mt-2 text-xs font-semibold text-slate-200 text-center">{rider.protagonistName}</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Forma Rider</span>
+              <img
+                src={rider.suitImage}
+                alt={rider.riderName}
+                class="w-full h-56 object-contain rounded-lg bg-slate-900/60 p-1"
+              />
+              <span class="mt-2 text-xs font-semibold text-slate-200 text-center">{rider.riderName}</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Driver / Cinturón</div>
+            <div class="text-sm font-bold text-amber-400">{rider.driver}</div>
+          </div>
+        </div>
+
+        <!-- Columna Informativa -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">
+              {rider.series} ({rider.year})
+            </div>
+            <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight">{rider.riderName}</h1>
+            <p class="text-base text-slate-300 mt-1">
+              Protagonista: <strong class="text-white">{rider.protagonistName}</strong>
+              <span class="text-slate-400 ml-1">({rider.japaneseName})</span>
+            </p>
+          </div>
+
+          <blockquote
+            class="italic text-slate-200 bg-slate-950/60 border-l-4 px-4 py-3 rounded-r-lg text-sm md:text-base"
+            style={`border-color: ${rider.themeColor};`}
+          >
+            "{rider.motto}"
+          </blockquote>
+
+          <div>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Biografía</h2>
+            <p class="text-slate-300 leading-relaxed text-sm md:text-base">{rider.shortBio}</p>
+          </div>
+
+          {rider.mainForms && rider.mainForms.length > 0 && (
+            <div class="bg-slate-950/50 border border-slate-800 rounded-xl p-4">
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-3">
+                Formas Principales en la Serie
+              </h2>
+              <div class="flex flex-wrap gap-2">
+                {rider.mainForms.map((f) => (
+                  <span class="text-xs font-semibold text-slate-100 bg-slate-800 border border-slate-700 px-3 py-1 rounded-md">
+                    {f}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Habilidades Clave</h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {rider.powers.map((power) => (
+                <li class="text-xs md:text-sm text-slate-200 bg-slate-950/50 border border-slate-800/80 px-3 py-2 rounded-lg flex items-start gap-2">
+                  <span style={`color: ${rider.themeColor};`}>▸</span>
+                  <span>{power}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección de Interconexión Cruzada: Serie y Películas Relacionadas -->
+    <section class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Serie Relacionada -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-sky-400">Serie de Origen</h2>
+          <a href="/eras" class="text-xs font-bold text-slate-400 hover:text-white">Ver todas las Eras →</a>
+        </div>
+        {relatedSeries ? (
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center gap-4">
+              <img
+                src={relatedSeries.logo}
+                alt={relatedSeries.title}
+                class="w-24 h-16 object-contain bg-slate-950 rounded-lg p-1.5 border border-slate-800"
+              />
+              <div>
+                <h3 class="text-lg font-bold text-white">{relatedSeries.title}</h3>
+                <p class="text-xs text-slate-400">{relatedSeries.eraName} · {relatedSeries.year} · {relatedSeries.episodes}</p>
+              </div>
+            </div>
+            <p class="text-xs md:text-sm text-slate-300 leading-relaxed">{relatedSeries.summary}</p>
+          </div>
+        ) : (
+          <p class="text-sm text-slate-400">Serie: {rider.series} ({rider.year}).</p>
+        )}
+      </div>
+
+      <!-- Películas y Especiales Relacionados -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-amber-400">Películas y Especiales</h2>
+          <a href="/peliculas" class="text-xs font-bold text-slate-400 hover:text-white">Ver Filmografía →</a>
+        </div>
+        {relatedMovies.length > 0 ? (
+          <ul class="flex flex-col gap-3">
+            {relatedMovies.map((movie) => (
+              <li class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-white">{movie.title}</span>
+                  <span class="text-xs font-semibold text-amber-400 shrink-0">{movie.releaseYear}</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1 line-clamp-2">{movie.synopsis}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="text-sm text-slate-400">
+            No hay largometrajes individuales registrados para este Rider en el catálogo actual. Explora los crossovers en <a href="/peliculas" class="text-amber-400 underline">Películas & Especiales</a>.
+          </p>
+        )}
+      </div>
+    </section>
+
+    <!-- Navegación Anterior / Siguiente -->
+    <nav class="mt-8 flex items-center justify-between gap-4 border-t border-slate-800 pt-6">
+      {prevRider ? (
+        <a
+          href={`/riders/${prevRider.id}`}
+          class="text-sm font-bold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-600 px-4 py-2.5 rounded-xl transition"
+        >
+          ← {prevRider.riderName}
+        </a>
+      ) : (
+        <span></span>
+      )}
+      {nextRider && (
+        <a
+          href={`/riders/${nextRider.id}`}
+          class="text-sm font-bold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-600 px-4 py-2.5 rounded-xl transition ml-auto"
+        >
+          {nextRider.riderName} →
+        </a>
+      )}
+    </nav>
+  </div>
+</Layout>
