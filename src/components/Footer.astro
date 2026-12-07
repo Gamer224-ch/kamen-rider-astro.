@@ -1,0 +1,253 @@
+---
+const currentYear = new Date().getFullYear();
+---
+<footer class="driver-footer">
+  <div class="lock-connector">
+    <div class="connector-pin left"></div>
+    <div class="connector-core">HENSHIN PROTOCOL // V2</div>
+    <div class="connector-pin right"></div>
+  </div>
+
+  <div class="footer-container">
+    <div class="footer-core-display">
+      <div class="logo-holster">
+        <div class="pulse-ring"></div>
+        <img src="/logo.png" alt="Kamen Rider Logo" class="footer-logo" />
+      </div>
+      <div class="footer-motto">
+        <span class="rider-kick-text">RIDER KICK // MAXIMUM DRIVE</span>
+        <p class="tagline">Protegiendo la sonrisa y la libertad de la humanidad</p>
+      </div>
+    </div>
+
+    <!-- Navegación complementaria en footer -->
+    <div class="footer-sections-links">
+      <a href="/">INICIO</a>
+      <span class="separator">/</span>
+      <a href="/eras">ERAS</a>
+      <span class="separator">/</span>
+      <a href="/riders">RIDERS</a>
+      <span class="separator">/</span>
+      <a href="/api/series.json" target="_blank" style="color: #38bdf8;">API SERIES</a>
+      <span class="separator">/</span>
+      <a href="/api/riders.json" target="_blank" style="color: #00e676;">API RIDERS</a>
+      <span class="separator">/</span>
+      <a href="/api/mangas.json" target="_blank" style="color: #f43f5e;">API MANGAS</a>
+      <span class="separator">/</span>
+      <a href="/api/movies.json" target="_blank" style="color: #fbbf24;">API PELÍCULAS</a>
+      <span class="separator">/</span>
+      <a href="/mangas">MANGAS / CÓMICS</a>
+      <span class="separator">/</span>
+      <a href="/peliculas">PELÍCULAS & ESPECIALES</a>
+    </div>
+
+    <div class="specs-grid">
+      <div class="spec-card">
+        <span class="spec-label">DRIVER STATUS</span>
+        <span class="spec-value active">STANDBY / READY</span>
+      </div>
+      <div class="spec-card">
+        <span class="spec-label">ENERGY OUTPUT</span>
+        <span class="spec-value energy">OVERLOAD 120%</span>
+      </div>
+      <div class="spec-card">
+        <span class="spec-label">ERA CODES</span>
+        <span class="spec-value">SHOWA // HEISEI // REIWA</span>
+      </div>
+    </div>
+
+    <div class="footer-copy">
+      <p>&copy; {currentYear} Kamen Rider Universe & Fanbase. All Riders Stand Together.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .driver-footer {
+    background: radial-gradient(circle at 50% 0%, #29080d 0%, #0d0204 75%);
+    border-top: 2px solid #ff1744;
+    color: #e2e8f0;
+    position: relative;
+    margin-top: auto;
+    box-shadow: 0 -12px 35px rgba(255, 23, 68, 0.2);
+  }
+
+  .lock-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #140306;
+    padding: 0.25rem 1.4rem;
+    border: 1.5px solid #ff1744;
+    border-radius: 9999px;
+    box-shadow: 0 0 12px rgba(255, 23, 68, 0.6);
+  }
+
+  .connector-pin {
+    width: 7px;
+    height: 7px;
+    background: #ff1744;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #ff1744;
+  }
+
+  .connector-core {
+    font-size: 0.68rem;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 800;
+    color: #ff8a80;
+    letter-spacing: 0.2em;
+  }
+
+  .footer-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 3.5rem 1.5rem 1.8rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    text-align: center;
+  }
+
+  .footer-core-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .logo-holster {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+  }
+
+  .pulse-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 12px;
+    border: 1px dashed rgba(255, 23, 68, 0.6);
+    animation: pulse-border 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes pulse-border {
+    0% { opacity: 0.3; transform: scale(0.97); }
+    100% { opacity: 0.9; transform: scale(1.03); }
+  }
+
+  .footer-logo {
+    height: 52px;
+    max-width: 280px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 0 14px rgba(255, 23, 68, 0.7));
+    transition: transform 0.3s ease;
+  }
+
+  .footer-logo:hover {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 25px rgba(255, 23, 68, 1));
+  }
+
+  .rider-kick-text {
+    font-size: 0.85rem;
+    font-family: monospace;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: #ff5252;
+    text-shadow: 0 0 12px rgba(255, 23, 68, 0.6);
+  }
+
+  .tagline {
+    font-size: 0.95rem;
+    color: #cbd5e1;
+    font-style: italic;
+  }
+
+  .footer-sections-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .footer-sections-links a {
+    color: #ff8a80;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    transition: color 0.2s ease;
+  }
+
+  .footer-sections-links a:hover {
+    color: #ffffff;
+    text-shadow: 0 0 10px #ff1744;
+  }
+
+  .separator {
+    color: #55161c;
+    font-size: 0.85rem;
+  }
+
+  .specs-grid {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .spec-card {
+    background: rgba(30, 7, 11, 0.7);
+    border: 1px solid #4a1016;
+    border-left: 3px solid #ff1744;
+    padding: 0.65rem 1.3rem;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 180px;
+    text-align: left;
+  }
+
+  .spec-label {
+    font-size: 0.65rem;
+    font-family: monospace;
+    color: #a8a29e;
+    letter-spacing: 0.1em;
+  }
+
+  .spec-value {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.05em;
+  }
+
+  .spec-value.active {
+    color: #00e676;
+    text-shadow: 0 0 8px rgba(0, 230, 118, 0.5);
+  }
+
+  .spec-value.energy {
+    color: #ffea00;
+    text-shadow: 0 0 8px rgba(255, 234, 0, 0.5);
+  }
+
+  .footer-copy {
+    border-top: 1px solid #330b10;
+    width: 100%;
+    padding-top: 1.2rem;
+    font-size: 0.8rem;
+    color: #94a3b8;
+  }
+</style>

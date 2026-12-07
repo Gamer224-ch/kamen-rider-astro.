@@ -1,0 +1,115 @@
+---
+import catalog from '../data/filmografia.json';
+const movies: {id:string; title:string; year:number; era:string; type:string; series:string; description:string; poster:string|null; posterSource?:string; posterKind?:string; posterSearch:string; wikiTitles:string[]; posterStatus:string; source:string}[] = catalog;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const types = [...new Set(movies.map(m => m.type))].sort();
+const years = [...new Set(movies.map(m => m.year))].sort((a,b) => b-a);
+const ordered = [...movies].sort((a,b) => b.year-a.year || a.title.localeCompare(b.title));
+---
+<section class="kr-filmografia" aria-label="Películas y especiales">
+<section class="hero"><p class="eyebrow">KAMEN RIDER 50+ YEARS ARCHIVE</p><h1>Películas y especiales</h1><p class="subtitle">FILMOGRAFÍA (劇場版) — SHOWA / HEISEI / REIWA</p><p class="hero-copy">Explora historias alternativas, aniversarios, crossovers y producciones de las tres eras.</p><div class="hero-actions"><a class="api" href={`${base}/api/movies.json`}>Consultar API JSON ↗</a><button id="find-posters" type="button">Buscar portadas faltantes</button></div><p id="poster-status" aria-live="polite">{movies.filter(m => m.poster).length} de {movies.length} imágenes enlazadas. Las imágenes automáticas son candidatas por revisar.</p></section>
+<section class="filters" aria-label="Filtros del catálogo">
+<label>Buscar<input id="search" type="search" placeholder="Ej. Faiz, Kuuga, Geats…" /></label>
+<label>Era<select id="era"><option value="">Todas</option><option>Showa</option><option>Heisei</option><option>Reiwa</option></select></label>
+<label>Tipo<select id="type"><option value="">Todos</option>{types.map(t=><option>{t}</option>)}</select></label>
+<label>Año<select id="year"><option value="">Todos</option>{years.map(y=><option value={String(y)}>{y}</option>)}</select></label>
+<button id="clear" type="button">Limpiar filtros</button>
+</section>
+<p id="count" aria-live="polite">{movies.length} producciones</p>
+<section class="catalog" aria-label="Producciones">
+{ordered.map(m=><article data-movie data-id={m.id} data-era={m.era} data-type={m.type} data-year={String(m.year)} data-search={`${m.title} ${m.series} ${m.description}`}>
+  {m.poster ? <img class="poster" src={m.poster.startsWith('/') ? `${base}${m.poster}` : m.poster} alt={`Portada de ${m.title}`} loading="lazy" referrerpolicy="no-referrer"/> : <div class="poster placeholder" aria-hidden="true"><span>KR</span><small>{m.series}</small></div>}
+  <div class="info"><p class="tags"><span>{m.era}</span><span>{m.type}</span><span>{m.year}</span></p><h2>{m.title}</h2><p class="series">{m.series}</p><p>{m.description || `${m.type} de ${m.series}, registrada en ${m.year}. Sinopsis detallada pendiente de verificación.`}</p><a href={m.source} target="_blank" rel="noopener noreferrer">Catálogo oficial ↗</a>{m.posterKind && <p class="poster-kind">{m.posterKind}</p>}<a href={m.posterSearch} target="_blank" rel="noopener noreferrer">Buscar póster en Internet ↗</a>{m.posterSource && <a class="poster-source" href={m.posterSource} target="_blank" rel="noopener noreferrer">Fuente del póster ↗</a>}<button type="button" class="lookup-one">{m.poster ? "Buscar otra portada" : "Buscar portada"}</button></div>
+</article>)}
+</section><p id="empty" hidden>No se encontraron producciones. Prueba otros filtros.</p>
+<div class="catalog-footer">Proyecto de fans sin afiliación oficial. Catálogo inicial ampliable. La era indica la fecha de producción, con Shin, ZO y J agrupados en el legado Showa.</div>
+</section>
+<script>
+ const search = document.querySelector<HTMLInputElement>('#search')!;
+ const era = document.querySelector<HTMLSelectElement>('#era')!;
+ const type = document.querySelector<HTMLSelectElement>('#type')!;
+ const year = document.querySelector<HTMLSelectElement>('#year')!;
+ const count = document.querySelector<HTMLElement>('#count')!;
+ const empty = document.querySelector<HTMLElement>('#empty')!;
+ const cards = [...document.querySelectorAll<HTMLElement>('[data-movie]')];
+ const normalize = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+ function filter(){
+   const q=normalize(search.value.trim()); let n=0;
+   for(const card of cards){
+     const d=card.dataset;
+     const match=normalize(d.search || '').includes(q) && (!era.value || d.era===era.value) && (!type.value || d.type===type.value) && (!year.value || d.year===year.value);
+     card.hidden=!match; if(match)n++;
+   }
+   count.textContent=`${n} de ${cards.length} producciones`; empty.hidden=n!==0;
+ }
+ search.addEventListener('input',filter); [era,type,year].forEach(el=>el.addEventListener('change',filter));
+ document.querySelector('#clear')!.addEventListener('click',()=>{search.value='';era.value='';type.value='';year.value='';filter();});
+
+</script>
+<script is:inline define:vars={{catalogData:movies}}>
+async function resolvePoster(movie) {
+  const norm = s => s.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const names = movie.wikiTitles || [movie.title];
+  const allowed = new Set(names.map(norm));
+  for (const title of names) {
+    const params = new URLSearchParams({action:'parse',page:title,prop:'text',redirects:'1',format:'json',formatversion:'2',origin:'*'});
+    let response;
+    try { response=await fetch('https://kamenrider.fandom.com/api.php?'+params,{signal:AbortSignal.timeout(10000)}); }
+    catch(e) { return {error:'No se pudo conectar con la wiki'}; }
+    if(!response.ok) return {error:'La wiki devolvió HTTP '+response.status};
+    const result=await response.json().catch(()=>null);
+    const parsed=result?.parse;
+    if(!parsed || !allowed.has(norm(parsed.title))) continue;
+    const markup=typeof parsed.text==='string'?parsed.text:parsed.text?.['*']||'';
+    const figures=[...markup.matchAll(/<figure\b[^>]*class=["'][^"']*\bpi-image\b[^"']*["'][^>]*>[\s\S]*?<\/figure>/gi)].map(m=>m[0]);
+    for(const fig of figures.slice(0,4)) {
+      if(/\b(?:logo|icon|emblem|title.card)\b/i.test(fig.replace(/https?:\/\/[^\s"']+/g,''))) continue;
+      const a=fig.match(/<a\b[^>]*\bhref="([^"]+)"/i);
+      const im=fig.match(/<img\b[^>]*\b(?:data-src|src)="([^"]+)"/i);
+      const u=(a?.[1]||im?.[1]||'').replace(/&amp;/g,'&');
+      if(!/^https:\/\/(?:static\.wikia\.nocookie\.net|vignette\.wikia\.nocookie\.net)\/kamenrider\/images\//i.test(u)) continue;
+      if(/(?:logo|icon|emblem|title[_%-]?card)/i.test(u)) continue;
+      return {poster:u,posterSource:'https://kamenrider.fandom.com/wiki/'+encodeURIComponent(parsed.title.replace(/ /g,'_')),posterKind:'Imagen de ficha wiki · por revisar',posterStatus:'candidate'};
+    }
+  }
+  return {error:'Sin imagen identificable en la ficha'};
+}
+const movieCards=[...document.querySelectorAll('[data-movie]')];
+const status=document.querySelector('#poster-status');
+const searchBtn=document.querySelector('#find-posters');
+const filmMap=new Map(catalogData.map(m=>[m.id,m]));
+let busy=false;
+function makeImage(m, card, candidate=false){
+  const old=card.querySelector('.poster');
+  if(!old)return;
+  const im=document.createElement('img'); im.className='poster';im.alt='Imagen de '+m.title;im.loading='lazy';im.referrerPolicy='no-referrer';im.src=m.poster;
+  im.addEventListener('error',()=>{im.replaceWith(makePlaceholder(m));card.dataset.posterLoaded='false';},{once:true});
+  im.addEventListener('load',()=>{card.dataset.posterLoaded='true';},{once:true});
+  old.replaceWith(im); card.querySelectorAll('.poster-source,.poster-kind').forEach(x=>x.remove());
+  const info=card.querySelector('.info');const label=document.createElement('p');label.className='poster-kind';label.textContent=m.posterKind||'Póster / carátula';info.append(label);
+  if(m.posterSource){const a=document.createElement('a');a.className='poster-source';a.href=m.posterSource;a.target='_blank';a.rel='noopener noreferrer';a.textContent=candidate?'Ficha de imagen candidata ↗':'Fuente del póster ↗';info.append(a);}
+}
+function makePlaceholder(m){const d=document.createElement('div');d.className='poster placeholder';const b=document.createElement('span');b.textContent='KR';const small=document.createElement('small');small.textContent='Portada no disponible · '+m.series;d.append(b,small);return d;}
+async function searchOne(m,card){
+  const result=await resolvePoster(m).catch(()=>({error:'Error de conexión'}));
+  if(result.poster){Object.assign(m,result);makeImage(m,card,true);return true;}return false;
+}
+searchBtn.addEventListener('click',async()=>{
+  if(busy)return;busy=true;searchBtn.disabled=true;
+  const pending=movieCards.filter(c=>!filmMap.get(c.dataset.id).poster||c.dataset.posterLoaded==='false');
+  let done=0, found=0, next=0;
+  async function worker(){while(next<pending.length){const card=pending[next++],m=filmMap.get(card.dataset.id);if(await searchOne(m,card))found++;done++;status.textContent=`Buscadas ${done}/${pending.length} · ${found} candidatas encontradas. Puedes seguir usando los filtros.`;}}
+  await Promise.all([worker(),worker(),worker()]);
+  status.textContent=`Búsqueda finalizada: ${found} candidatas de ${pending.length}. Revisa las fuentes; las que no se recuperaron conservan el enlace de búsqueda manual.`;
+  busy=false;searchBtn.disabled=false;
+});
+for(const card of movieCards){const m=filmMap.get(card.dataset.id);const img=card.querySelector('img.poster');if(img){const fail=()=>{card.dataset.posterLoaded='false';if(img.isConnected)img.replaceWith(makePlaceholder(m));};img.addEventListener('error',fail,{once:true});img.addEventListener('load',()=>{card.dataset.posterLoaded='true';},{once:true});if(img.complete&&!img.naturalWidth)fail();}const b=card.querySelector('.lookup-one');b?.addEventListener('click',async()=>{b.disabled=true;b.textContent='Buscando…';const found=await searchOne(m,card);b.textContent=found?'Imagen candidata encontrada':'No encontrada · buscar otra vez';b.disabled=false;});}
+
+</script>
+
+<style is:global>
+
+.kr-filmografia{--kr-red:#e01c4c;--kr-pink:#f2758d;--kr-muted:#c9c7cd;--kr-panel:#20191c;--kr-border:#642333;--kr-mono:ui-monospace,"Cascadia Mono",Consolas,monospace;box-sizing:border-box;max-width:1500px;margin:0 auto;padding:0 clamp(20px,4vw,64px) 52px;color:#f9f7f8;font-family:inherit;line-height:1.65}
+.kr-filmografia *, .kr-filmografia *::before,.kr-filmografia *::after{box-sizing:border-box}.kr-filmografia [hidden]{display:none!important}.kr-filmografia a{color:inherit}.kr-filmografia .hero{text-align:center;padding:clamp(65px,7.7vw,140px) 0 54px}.kr-filmografia .eyebrow{display:inline-block;margin:0 auto 32px;padding:8px 42px;border:1px solid #79223a;border-radius:999px;background:linear-gradient(110deg,#35151e,#301820);color:#ff9c91;font:700 .82rem/1.5 var(--kr-mono);letter-spacing:.15em;text-transform:uppercase}.kr-filmografia h1{font-family:inherit;font-size:clamp(2.2rem,4.1vw,4.4rem);font-weight:900;line-height:1.12;letter-spacing:.115em;text-transform:uppercase;margin:14px 0 18px;color:#fff;text-shadow:0 0 12px #b91b45,0 0 30px #79132f}.kr-filmografia h1 em{font-style:normal;color:inherit}.kr-filmografia .subtitle{color:var(--kr-pink);font:700 clamp(.82rem,1.3vw,1.2rem)/1.6 var(--kr-mono);text-transform:uppercase;letter-spacing:.14em;margin:22px auto}.kr-filmografia .hero-copy{max-width:1020px;margin:26px auto 20px;color:#d0ced4;font-size:clamp(1rem,1.3vw,1.3rem);line-height:1.8}.kr-filmografia .hero-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:28px}.kr-filmografia button,.kr-filmografia .api{font:700 .81rem/1.5 var(--kr-mono);text-transform:uppercase;letter-spacing:.06em;color:#fff;border:1px solid #9a2944;border-radius:7px;background:linear-gradient(135deg,#351018,#200b10);padding:12px 17px;text-decoration:none;cursor:pointer;min-width:0;transition:background .2s,border-color .2s,box-shadow .2s}.kr-filmografia button:hover,.kr-filmografia .api:hover{background:#521323;border-color:var(--kr-red);box-shadow:0 0 15px #e01c4c35}.kr-filmografia button:disabled{opacity:.55;cursor:wait}.kr-filmografia :is(a,button,input,select):focus-visible{outline:2px solid #ff819a;outline-offset:3px}.kr-filmografia #poster-status,.kr-filmografia .preview-note{color:#bdb5bd;font-size:.83rem;margin:14px auto}.kr-filmografia .filters{display:grid;grid-template-columns:2fr repeat(3,1fr) auto;gap:14px;align-items:end;padding:24px;background:linear-gradient(135deg,#24191d,#1b181a);border:1px solid var(--kr-border);border-top:2px solid #ad2041;border-radius:9px;box-shadow:0 0 24px #a5123020}.kr-filmografia label{display:grid;gap:8px;color:var(--kr-pink);font:700 .77rem/1.5 var(--kr-mono);letter-spacing:.08em;text-transform:uppercase}.kr-filmografia input,.kr-filmografia select{width:100%;min-width:0;background:#181416;color:#f4eff2;border:1px solid #673041;border-radius:5px;padding:11px 12px;font:400 .94rem/1.5 system-ui,sans-serif;color-scheme:dark}.kr-filmografia input::placeholder{color:#a59ca4}.kr-filmografia #count{color:var(--kr-pink);font:700 .8rem/1.5 var(--kr-mono);letter-spacing:.08em;text-transform:uppercase;margin:25px 0 18px}.kr-filmografia .catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:24px}.kr-filmografia article{display:flex;flex-direction:column;overflow:hidden;border:1px solid #693044;border-radius:8px;background:linear-gradient(155deg,#271a1f,#1e1b1d 65%);box-shadow:0 6px 18px #0004;transition:border-color .2s,box-shadow .2s,transform .2s}.kr-filmografia article:hover{border-color:var(--kr-red);box-shadow:0 0 24px #c51e4330;transform:translateY(-3px)}.kr-filmografia .poster{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;background:#100d0f;border-bottom:1px solid #632337}.kr-filmografia .placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#4a1726,#180d12 75%);color:#f2758d}.kr-filmografia .placeholder span{font-weight:900;font-size:3.5rem;letter-spacing:.15em;text-shadow:0 0 20px #d51c48}.kr-filmografia .placeholder small{font:700 .75rem/1.5 var(--kr-mono);text-align:center;padding:8px}.kr-filmografia .info{padding:18px;display:flex;flex:1;flex-direction:column}.kr-filmografia .info h2{font-size:1.17rem;line-height:1.4;margin:13px 0 0;font-weight:850;letter-spacing:.025em;color:#fff}.kr-filmografia .info p{font-size:.91rem;color:var(--kr-muted);margin:10px 0}.kr-filmografia .info .tags{display:flex;gap:6px;flex-wrap:wrap;margin:0}.kr-filmografia .tags span{color:#f4c1ce;background:#3b1724;border:1px solid #7f2940;border-radius:4px;padding:4px 8px;font:700 .68rem/1.4 var(--kr-mono);text-transform:uppercase;letter-spacing:.045em}.kr-filmografia article[data-era="Showa"] .tags span:first-child{color:#ffa4a4}.kr-filmografia article[data-era="Heisei"] .tags span:first-child{color:#82d8a1;border-color:#356c4c;background:#172d23}.kr-filmografia article[data-era="Reiwa"] .tags span:first-child{color:#9ad6ff;border-color:#365b78;background:#192a39}.kr-filmografia .info .series{color:var(--kr-pink);font:700 .78rem/1.5 var(--kr-mono);letter-spacing:.08em;text-transform:uppercase;margin:9px 0 0}.kr-filmografia .info a{color:#f28ca2;font-size:.82rem;margin:5px 0 0;text-decoration:none}.kr-filmografia .info a:hover{text-decoration:underline}.kr-filmografia .info .poster-kind{font-size:.74rem;color:#bfb1ba}.kr-filmografia .lookup-one{margin-top:auto;align-self:stretch;padding:10px 9px;font-size:.72rem}.kr-filmografia .info a:last-of-type{margin-bottom:14px}.kr-filmografia .catalog-footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--kr-border);font-size:.82rem;color:#bdb5bd}.kr-filmografia #empty{text-align:center;padding:30px;color:var(--kr-muted)}
+@media(max-width:900px){.kr-filmografia .filters{grid-template-columns:1fr 1fr}.kr-filmografia .filters label:first-child{grid-column:1/-1}.kr-filmografia .filters button{align-self:end}.kr-filmografia .hero{padding-top:72px}.kr-filmografia .eyebrow{padding-inline:22px}}@media(max-width:480px){.kr-filmografia{padding-inline:16px}.kr-filmografia .filters{grid-template-columns:1fr;padding:16px}.kr-filmografia .hero{padding-top:54px}.kr-filmografia h1{letter-spacing:.05em}.kr-filmografia .catalog{gap:18px}.kr-filmografia .hero-actions>*{width:100%}}@media(prefers-reduced-motion:reduce){.kr-filmografia *{transition:none!important}.kr-filmografia article:hover{transform:none}}
+</style>
