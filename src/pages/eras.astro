@@ -1,0 +1,762 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { ERAS_DATA } from '../data/eras';
+---
+
+<Layout title="Kamen Rider - Línea Cronológica de Eras">
+  <div class="eras-container">
+
+    <!-- Encabezado de la página -->
+    <header class="eras-header">
+      <div class="driver-badge">
+        <span class="blinking-dot"></span>
+        <span>HISTORIA IMPERIAL & CRONOLOGÍA KAIZO</span>
+      </div>
+      <h1 class="page-title">LAS ERAS DE KAMEN RIDER</h1>
+      <p class="page-intro">
+        Descubre cómo se dividen más de 50 años de historia superheroica japonesa, el origen de sus nombres imperiales y la cronología completa de series con sus logos y tramas.
+      </p>
+
+      <!-- Selector rápido de Eras y API -->
+      <nav class="era-quick-nav">
+        {ERAS_DATA.map((era) => (
+          <a href={`#${era.id}`} class="era-chip" style={`--accent: ${era.themeColor};`}>
+            <span class="chip-dot"></span>
+            <span>{era.name.toUpperCase()}</span>
+          </a>
+        ))}
+        <a href="/api/series.json" target="_blank" class="era-chip api-chip" style="--accent: #00e676;">
+          <span class="chip-dot"></span>
+          <span>API SERIES & CANON JSON ↗</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Explicación: ¿Por qué Kamen Rider está dividido en Eras? -->
+    <section class="explanation-box">
+      <div class="explanation-header">
+        <span class="icon-hud">⚡</span>
+        <h2>¿Por qué Kamen Rider está dividido en Eras y de dónde vienen sus nombres?</h2>
+      </div>
+      
+      <div class="explanation-content">
+        <div class="explanation-column">
+          <h3>🏛️ El Sistema Imperial Japonés (Gengō)</h3>
+          <p>
+            En Japón, el tiempo no solo se mide por el calendario gregoriano occidental, sino por el sistema tradicional de <strong>eras imperiales (Gengō, 元号)</strong>. Cada era inicia el día en que un nuevo Emperador de Japón asciende al Trono del Crisantemo y culmina con su fallecimiento o abdicación.
+          </p>
+          <p>
+            Al ser producciones de Toei fuertemente arraigadas en la cultura japonesa, tanto los fanáticos como la propia productora agrupan oficialmente las temporadas según el reinado del Emperador bajo el cual fueron transmitidas.
+          </p>
+        </div>
+
+        <div class="explanation-column">
+          <h3>👑 ¿Qué significa cada nombre?</h3>
+          <ul class="era-names-list">
+            <li>
+              <strong style="color: #22c55e;">SHOWA (昭和 - "Paz Ilustrada"):</strong> 
+              Reinado del Emperador Hirohito (1926-1989). Refleja el renacimiento de Japón tras la posguerra. En Kamen Rider representa a los <strong>héroes cíborgs oscuros</strong> que luchan contra el militarismo y el terrorismo global.
+            </li>
+            <li>
+              <strong style="color: #a855f7;">HEISEI (平成 - "Logro de la Paz"):</strong> 
+              Reinado del Emperador Akihito (1989-2019). Marcó la globalización y modernidad tecnológica. En Kamen Rider representa la <strong>reinvención con tramas profundas, múltiples Riders con dilemas morales</strong> y objetos coleccionables en los cinturones.
+            </li>
+            <li>
+              <strong style="color: #06b6d4;">REIWA (令和 - "Hermosa Armonía"):</strong> 
+              Reinado del actual Emperador Naruhito (iniciado en mayo de 2019). Representa el futuro, abordando dilemas contemporáneos como la inteligencia artificial, realities de supervivencia y tecnologías bioéticas.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Líneas Cronológicas por cada Era -->
+    <div class="eras-timeline-wrapper">
+      {ERAS_DATA.map((era, eraIndex) => (
+        <section id={era.id} class="era-timeline-section" style={`--era-color: ${era.themeColor};`}>
+          
+          <!-- Encabezado de la Era -->
+          <div class="era-banner">
+            <div class="era-banner-left">
+              <span class="era-number">ERA // 0{eraIndex + 1}</span>
+              <h2 class="era-title">{era.name.toUpperCase()}</h2>
+              <span class="era-period-badge">{era.period}</span>
+            </div>
+            <div class="era-banner-right">
+              <span class="emperor-text">Reinado: <strong>{era.emperor}</strong></span>
+              <p class="era-naming-desc">{era.namingReason}</p>
+            </div>
+          </div>
+
+          <div class="era-summary-card">
+            <p>{era.description}</p>
+          </div>
+
+          <!-- Cronología de series de la Era -->
+          <div class="timeline-track">
+            {era.series.map((item, idx) => (
+              <article class="timeline-node" style={`--card-accent: ${item.accentColor};`}>
+                
+                <!-- Punto en la línea de tiempo -->
+                <div class="node-marker">
+                  <span class="marker-dot"></span>
+                  <span class="marker-line"></span>
+                </div>
+
+                <!-- Tarjeta de la Temporada -->
+                <div class="node-card">
+                  <div class="card-top-bar">
+                    <span class="series-year">{item.year}</span>
+                    <span class="series-episodes">{item.episodes}</span>
+                  </div>
+
+                  <div class="card-body">
+                    <!-- Logo oficial de la temporada con fallback -->
+                    <div class="logo-viewport">
+                      <img 
+                        src={item.logo} 
+                        alt={`Logo oficial de ${item.title}`} 
+                        class="season-logo"
+                        loading="lazy"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                      />
+                      <div class="logo-fallback" style="display: none;">
+                        <span>{item.title}</span>
+                      </div>
+                    </div>
+
+                    <!-- Información de la Serie -->
+                    <div class="series-details">
+                      <div class="series-titles">
+                        <h3 class="series-main-title">{item.title}</h3>
+                        <span class="series-jp-title">{item.japaneseTitle}</span>
+                      </div>
+                      
+                      <div class="protagonist-badge">
+                        <span class="badge-label">PROTAGONISTA:</span>
+                        <span class="badge-name">{item.protagonist}</span>
+                      </div>
+
+                      <p class="series-summary">{item.summary}</p>
+
+                      <!-- Películas Canónicas y Especiales -->
+                      {item.canonMedia && item.canonMedia.length > 0 && (
+                        <div class="canon-media-section">
+                          <div class="canon-header">
+                            <span class="canon-icon">✦</span>
+                            <span class="canon-title">ESPECIALES Y PELÍCULAS CANÓNICAS:</span>
+                          </div>
+                          <div class="canon-list">
+                            {item.canonMedia.map(media => (
+                              <div class="canon-item-card">
+                                <div class="canon-item-top">
+                                  <span class={`canon-type-tag ${media.type}`}>
+                                    {media.type === 'pelicula' ? 'PELÍCULA' : 'ESPECIAL TV'}
+                                  </span>
+                                  <strong class="canon-name">{media.title} ({media.year})</strong>
+                                  <span class="canon-status-pill">{media.canonStatus}</span>
+                                </div>
+                                <p class="canon-desc">{media.description}</p>
+                                {media.chronology && (
+                                  <div class="canon-chronology">
+                                    <span class="chronology-label">Cronología:</span> {media.chronology}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+              </article>
+            ))}
+          </div>
+
+        </section>
+      ))}
+    </div>
+
+    <!-- Retorno a Inicio -->
+    <div class="footer-navigation-action">
+      <a href="/" class="back-home-btn">
+        <span>← VOLVER AL INICIO</span>
+      </a>
+    </div>
+
+  </div>
+</Layout>
+
+<style>
+  .eras-container {
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+  }
+
+  /* Encabezado */
+  .eras-header {
+    text-align: center;
+    padding: 2.5rem 1rem 2rem;
+  }
+
+  .driver-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: monospace;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #ff8a80;
+    background: rgba(255, 23, 68, 0.15);
+    border: 1px solid rgba(255, 23, 68, 0.4);
+    padding: 0.4rem 1.1rem;
+    border-radius: 9999px;
+    margin-bottom: 1.25rem;
+    letter-spacing: 0.12em;
+  }
+
+  .blinking-dot {
+    width: 8px;
+    height: 8px;
+    background: #00e676;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #00e676;
+    animation: blink 1.2s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+
+  .page-title {
+    font-size: 3rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    text-shadow: 0 0 25px rgba(255, 23, 68, 0.7);
+  }
+
+  .page-intro {
+    color: #cbd5e1;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    max-width: 820px;
+    margin: 0 auto 2.5rem;
+  }
+
+  /* Selector rápido */
+  .era-quick-nav {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .era-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 1.4rem;
+    background: rgba(20, 4, 7, 0.85);
+    border: 1.5px solid var(--accent);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    border-radius: 6px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.8);
+    transition: all 0.25s ease;
+  }
+
+  .chip-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .era-chip:hover {
+    background: var(--accent);
+    color: #000000;
+    box-shadow: 0 0 20px var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .era-chip:hover .chip-dot {
+    background: #000000;
+  }
+
+  /* Caja Explicativa */
+  .explanation-box {
+    background: linear-gradient(145deg, rgba(30, 6, 11, 0.9) 0%, rgba(15, 3, 5, 0.95) 100%);
+    border: 2px solid #ff1744;
+    border-radius: 12px;
+    padding: 2.5rem 2rem;
+    margin: 3.5rem 0 5rem;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 23, 68, 0.2);
+  }
+
+  .explanation-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 23, 68, 0.3);
+    padding-bottom: 1rem;
+  }
+
+  .icon-hud {
+    font-size: 2rem;
+  }
+
+  .explanation-header h2 {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #ffffff;
+  }
+
+  .explanation-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2.5rem;
+  }
+
+  .explanation-column h3 {
+    font-size: 1.15rem;
+    color: #ff8a80;
+    margin-bottom: 1rem;
+    font-weight: 800;
+  }
+
+  .explanation-column p {
+    color: #d1d5db;
+    font-size: 0.96rem;
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+
+  .era-names-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .era-names-list li {
+    font-size: 0.93rem;
+    color: #cbd5e1;
+    line-height: 1.6;
+    padding-left: 1rem;
+    border-left: 2px solid rgba(255, 255, 255, 0.2);
+  }
+
+  /* Sección de cada Era */
+  .era-timeline-section {
+    margin-bottom: 6rem;
+    scroll-margin-top: 100px;
+  }
+
+  .era-banner {
+    background: linear-gradient(135deg, rgba(35, 7, 13, 0.95) 0%, rgba(15, 3, 6, 0.98) 100%);
+    border: 2px solid var(--era-color);
+    border-radius: 10px;
+    padding: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9), 0 0 25px rgba(255, 23, 68, 0.2);
+    margin-bottom: 1.5rem;
+  }
+
+  .era-number {
+    font-family: monospace;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--era-color);
+    letter-spacing: 0.15em;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .era-title {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: #ffffff;
+    margin-bottom: 0.6rem;
+  }
+
+  .era-period-badge {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    background: rgba(255, 255, 255, 0.1);
+    color: #f1f5f9;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .era-banner-right {
+    max-width: 520px;
+    text-align: right;
+  }
+
+  .emperor-text {
+    font-size: 0.92rem;
+    color: #e2e8f0;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .era-naming-desc {
+    font-size: 0.88rem;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  .era-summary-card {
+    background: rgba(18, 3, 6, 0.6);
+    border: 1px solid #3b0d12;
+    padding: 1.5rem 2rem;
+    border-radius: 8px;
+    margin-bottom: 3rem;
+    color: #d1d5db;
+    line-height: 1.7;
+    font-size: 1rem;
+    border-left: 4px solid var(--era-color);
+  }
+
+  /* Línea de Tiempo */
+  .timeline-track {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline-track::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 11px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--era-color) 0%, rgba(255, 23, 68, 0.3) 100%);
+  }
+
+  .timeline-node {
+    position: relative;
+    margin-bottom: 2.5rem;
+  }
+
+  .node-marker {
+    position: absolute;
+    left: -2rem;
+    top: 24px;
+  }
+
+  .marker-dot {
+    width: 24px;
+    height: 24px;
+    background: #09090b;
+    border: 3px solid var(--card-accent, var(--era-color));
+    border-radius: 50%;
+    display: block;
+    box-shadow: 0 0 12px var(--card-accent, var(--era-color));
+  }
+
+  .node-card {
+    background: linear-gradient(145deg, rgba(28, 6, 10, 0.85) 0%, rgba(12, 2, 4, 0.95) 100%);
+    border: 1.5px solid #380d12;
+    border-left: 4px solid var(--card-accent, var(--era-color));
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+
+  .node-card:hover {
+    transform: translateX(6px);
+    border-color: var(--card-accent, var(--era-color));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9), 0 0 20px rgba(255, 23, 68, 0.2);
+  }
+
+  .card-top-bar {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    font-family: monospace;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+
+  .series-year {
+    color: #ffea00;
+    background: rgba(255, 234, 0, 0.1);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 234, 0, 0.3);
+  }
+
+  .series-episodes {
+    color: #94a3b8;
+  }
+
+  .card-body {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  /* Contenedor del Logo */
+  .logo-viewport {
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid #3b0d12;
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+  }
+
+  .season-logo {
+    max-height: 90px;
+    max-width: 100%;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.8));
+    transition: transform 0.25s ease;
+  }
+
+  .node-card:hover .season-logo {
+    transform: scale(1.08);
+  }
+
+  .logo-fallback {
+    font-weight: 900;
+    color: #ff8a80;
+    text-align: center;
+    font-size: 1.1rem;
+  }
+
+  /* Detalles de la Serie */
+  .series-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .series-titles {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .series-main-title {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+  }
+
+  .series-jp-title {
+    font-size: 0.95rem;
+    color: #f87171;
+    font-family: sans-serif;
+  }
+
+  .protagonist-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .badge-label {
+    font-family: monospace;
+    font-weight: 800;
+    color: #94a3b8;
+    font-size: 0.72rem;
+  }
+
+  .badge-name {
+    font-weight: 800;
+    color: #38bdf8;
+  }
+
+  .series-summary {
+    color: #cbd5e1;
+    font-size: 0.94rem;
+    line-height: 1.65;
+  }
+
+  /* Sección de Especiales y Películas Canónicas */
+  .canon-media-section {
+    margin-top: 1rem;
+    background: #090204;
+    border: 1px solid rgba(255, 23, 68, 0.25);
+    border-radius: 6px;
+    padding: 0.85rem;
+  }
+
+  .canon-header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .canon-icon {
+    color: #fbbf24;
+    font-size: 0.85rem;
+  }
+
+  .canon-title {
+    font-family: monospace;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #fca5a5;
+  }
+
+  .canon-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .canon-item-card {
+    background: #140507;
+    border-left: 3px solid #ff1744;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .canon-item-top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.25rem;
+  }
+
+  .canon-type-tag {
+    font-family: monospace;
+    font-size: 0.62rem;
+    font-weight: 900;
+    padding: 0.15rem 0.45rem;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  .canon-type-tag.pelicula {
+    background: rgba(220, 38, 38, 0.25);
+    color: #fca5a5;
+    border: 1px solid rgba(220, 38, 38, 0.5);
+  }
+
+  .canon-type-tag.especial {
+    background: rgba(234, 179, 8, 0.2);
+    color: #fef08a;
+    border: 1px solid rgba(234, 179, 8, 0.4);
+  }
+
+  .canon-name {
+    font-size: 0.88rem;
+    color: #ffffff;
+    font-weight: 800;
+  }
+
+  .canon-status-pill {
+    margin-left: auto;
+    font-family: monospace;
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #86efac;
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+  }
+
+  .canon-desc {
+    color: #94a3b8;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin: 0.2rem 0;
+  }
+
+  .canon-chronology {
+    font-size: 0.75rem;
+    color: #cbd5e1;
+    font-family: monospace;
+    margin-top: 0.2rem;
+  }
+
+  .chronology-label {
+    color: #f59e0b;
+    font-weight: 700;
+  }
+
+  /* Botón de regreso */
+  .footer-navigation-action {
+    text-align: center;
+    margin-top: 4rem;
+  }
+
+  .back-home-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    background: #180407;
+    border: 1.5px solid #ff1744;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    border-radius: 6px;
+    box-shadow: 0 0 15px rgba(255, 23, 68, 0.4);
+    transition: all 0.2s ease;
+  }
+
+  .back-home-btn:hover {
+    background: #ff1744;
+    box-shadow: 0 0 25px rgba(255, 23, 68, 0.8);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 860px) {
+    .page-title {
+      font-size: 2.2rem;
+    }
+    .era-banner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .era-banner-right {
+      text-align: left;
+    }
+    .card-body {
+      grid-template-columns: 1fr;
+    }
+    .logo-viewport {
+      min-height: 90px;
+    }
+  }
+</style>
