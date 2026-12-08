@@ -1,10 +1,5 @@
 ---
-function sitePath(value: string) {
-  if (!value.startsWith('/') || value.startsWith('//')) return value;
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  if (base && (value === base || value.startsWith(base + '/'))) return value;
-  return base + value;
-}
+import { sitePath } from '../../utils/sitePath';
 import Layout from '../../layouts/Layout.astro';
 import { RIDERS_DATABASE as ridersData, type RiderCharacter } from '../../data/riders';
 import { ERAS_DATA as erasData } from '../../data/eras';
